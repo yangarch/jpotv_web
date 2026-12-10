@@ -11,3 +11,8 @@ h3 {
     padding: 0;
   }
 }
+
+.scan-status, .scan-details, .empty-channels { margin-left: 160px; margin-right: 160px; }
+@media (max-width: 768px) {
+  .scan-status, .scan-details, .empty-channels { margin-left: 0; margin-right: 0; }
+}

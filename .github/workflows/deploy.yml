@@ -3,30 +3,39 @@ name: Deploy
 on:
   push:
     branches: [main]
+    paths:
+      - 'react/**'
+      - '.github/workflows/deploy.yml'
+
+concurrency:
+  group: jpotv-production
+  cancel-in-progress: false
 
 jobs:
   deploy-react:
     runs-on: self-hosted
-    if: contains(toJSON(github.event.commits.*.modified), 'react/') || contains(toJSON(github.event.commits.*.added), 'react/')
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Deploy React
-        working-directory: ./react
+        env:
+          DEPLOY_DIR: ${{ vars.JPOTV_DEPLOY_DIR || '/home/data/jpotv_web' }}
         run: |
-          docker compose down
-          docker compose up --build -d
-
-  deploy-flask:
-    runs-on: self-hosted
-    if: contains(toJSON(github.event.commits.*.modified), 'flask/') || contains(toJSON(github.event.commits.*.added), 'flask/')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Deploy Flask
-        working-directory: ./flask
-        run: |
-          docker compose down
-          docker compose up --build -d
+          set -euo pipefail
+          git -C "$DEPLOY_DIR" fetch origin main
+          git -C "$DEPLOY_DIR" merge --ff-only "$GITHUB_SHA"
+          cd "$DEPLOY_DIR/react"
+          docker compose build
+          docker compose run --rm --no-deps --entrypoint python3 \
+            -v "$PWD/collector:/app:ro" collector \
+            -m unittest discover -s /app/tests -v
+          docker compose up -d --remove-orphans
+          for attempt in $(seq 1 180); do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:21080/data/manifest.json > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs --tail=50 collector
+          exit 1

@@ -1,25 +1,11 @@
-FROM node:18
-
-RUN apt-get update && apt-get install -y cron openssh-client
-
-COPY ./config /config
-COPY ./config/crontab.txt /etc/cron.d/crontab.txt
-COPY start.sh /start.sh
-
-RUN chmod +x /config/fetch_file.sh
-
+FROM node:22-bookworm-slim AS build
 WORKDIR /app
-
 COPY package*.json ./
-
-RUN npm install
-
+RUN npm ci --no-audit --no-fund
 COPY . .
+RUN npm run build
 
-# 파일 권한 설정 및 Crontab에 작업 등록
-RUN chmod 0644 /etc/cron.d/crontab.txt \
-    && crontab /etc/cron.d/crontab.txt
-
+FROM nginx:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build /usr/share/nginx/html
 EXPOSE 3000
-RUN chmod +x /start.sh
-CMD ["/start.sh"]

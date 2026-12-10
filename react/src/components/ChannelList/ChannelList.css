@@ -50,3 +50,24 @@
     font-size: 0.75rem;
   }
 }
+
+.thumbnail-placeholder {
+  width: 160px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 0.85rem;
+}
+.channel-status { display: block; padding: 4px; color: #495057; background: #fff; }
+.channel-item.active > span { color: #0d6efd; }
+@media (max-width: 768px) {
+  .thumbnail-placeholder { width: 120px; height: 90px; }
+}
+
+.list-group-horizontal > .channel-item { width: 160px; }
+@media (max-width: 768px) {
+  .list-group-horizontal > .channel-item { width: 120px; }
+}

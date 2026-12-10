@@ -1,11 +1,32 @@
-version: '2'
 services:
   react.jpotv.yangarch.net:
     container_name: react.jpotv.yangarch.net
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
+    restart: unless-stopped
     volumes:
-      - /root/.ssh:/root/.ssh
+      - channel-data:/data:ro
     ports:
       - "21080:3000"
+
+  collector:
+    build: ./collector
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      PLAYLIST_ID: ${PLAYLIST_ID:-15081508901533355307}
+      CHANNEL_START: ${CHANNEL_START:-1}
+      CHANNEL_END: ${CHANNEL_END:-99}
+      SCAN_INTERVAL_SECONDS: ${SCAN_INTERVAL_SECONDS:-300}
+      PROBE_WORKERS: ${PROBE_WORKERS:-4}
+      DECODE_WORKERS: ${DECODE_WORKERS:-2}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-8}
+      DECODE_TIMEOUT_SECONDS: ${DECODE_TIMEOUT_SECONDS:-20}
+      STALE_SECONDS: ${STALE_SECONDS:-900}
+      STANDBY_DIFFERENCE: ${STANDBY_DIFFERENCE:-6}
+    volumes:
+      - channel-data:/data
+      - ./collector/templates:/templates:ro
+
+volumes:
+  channel-data:

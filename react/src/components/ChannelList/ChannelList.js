@@ -1,41 +1,24 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { ListGroup } from "react-bootstrap";
-
+import { channelLabel } from "../../channelData";
 import "./ChannelList.css";
 
-const ChannelList = ({ channels, onSelectChannel }) => {
-  const [validChannels, setValidChannels] = useState([]);
+function Thumbnail({ channel }) {
+  const [failed, setFailed] = useState(false);
+  return channel.thumbnail && !failed ? (
+    <img src={channel.thumbnail} alt={`${channel.id} 미리보기`} onError={() => setFailed(true)} />
+  ) : <div className="thumbnail-placeholder">미리보기 없음</div>;
+}
 
-  useEffect(() => {
-    const checkThumbnails = async () => {
-      const results = await Promise.all(
-        channels.map(async ({ channel, url }) => {
-          try {
-            const res = await fetch(`/thumbnail/${channel}.png`, { method: "HEAD" });
-            return res.ok ? { channel, url } : null;
-          } catch {
-            return null;
-          }
-        })
-      );
-      setValidChannels(results.filter(Boolean));
-    };
-
-    if (channels.length > 0) {
-      checkThumbnails();
-    }
-  }, [channels]);
-
-  return (
-    <ListGroup horizontal>
-      {validChannels.map(({ channel, url }, index) => (
-        <ListGroup.Item key={index} onClick={() => onSelectChannel(url)} className="channel-item">
-          <img src={`/thumbnail/${channel}.png`} alt={channel} />
-          <span>{channel}</span>
-        </ListGroup.Item>
-      ))}
-    </ListGroup>
-  );
-};
-
+const ChannelList = ({ channels, selectedId, onSelectChannel }) => (
+  <ListGroup horizontal>
+    {channels.map(channel => (
+      <ListGroup.Item as="button" type="button" action key={channel.id}
+        active={channel.id === selectedId} onClick={() => onSelectChannel(channel)} className="channel-item">
+        <Thumbnail key={channel.thumbnail || channel.id} channel={channel} />
+        <span>{channel.id}</span><small className="channel-status">{channelLabel(channel)}</small>
+      </ListGroup.Item>
+    ))}
+  </ListGroup>
+);
 export default ChannelList;

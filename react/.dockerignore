@@ -1,0 +1,7 @@
+node_modules
+build
+coverage
+.env*
+collector/tests
+collector/__pycache__
+collector/templates/*.pgm
