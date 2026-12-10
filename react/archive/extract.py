@@ -5,10 +5,16 @@ import re
 from urllib.parse import parse_qsl, urlsplit, urlunsplit, urljoin
 from bs4 import BeautifulSoup
 
-PARSER_VERSION = '1'
+PARSER_VERSION = '2'
+URL_FILTER_VERSION = 'dcinside-domains-v1'
+EXCLUDED_DOMAINS = ('dcinside.com', 'dcinside.co.kr')
 URL_RE = re.compile(r'(?:https?\\?:/{2}|hxxps?\\?:/{2}|[a-z][a-z0-9+.-]{1,20}://|magnet:\?|www\.)[^\s<>\"\x27]+', re.I)
 DAY_RE = re.compile(r'^[《〈<\[]?\s*([월화수목금토일])요일')
 EVENT_RE = re.compile(r'^(\d{1,2}:\d{2})\s+(.+)$')
+
+def is_excluded_host(host):
+    host = host.lower().rstrip('.')
+    return any(host == domain or host.endswith('.' + domain) for domain in EXCLUDED_DOMAINS)
 
 def html_text(markup, base_url='https://gall.dcinside.com/'):
     soup = BeautifulSoup(markup or '', 'html.parser')
@@ -75,6 +81,7 @@ def extract_occurrences(text):
             try: analysis = analyze_url(value)
             except ValueError:
                 analysis = dict(scheme='unknown',host='',path=value,service='unknown',url_type='other',pattern='unparsed',query=[],parameters={'parse_error':'unparsed_url'})
+            if is_excluded_host(analysis['host']): continue
             teams = re.split(r'\s+(?:vs\.?|대)\s+', event_label, maxsplit=1, flags=re.I)
             records.append({'url': value, 'raw_value': literal, 'line_number': index+1,
                             'position': match.start(), 'context': '\n'.join(lines[max(0,index-2):index+2]),

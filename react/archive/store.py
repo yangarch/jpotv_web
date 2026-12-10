@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
-from extract import extract_occurrences, PARSER_VERSION
+from extract import extract_occurrences, is_excluded_host, PARSER_VERSION, URL_FILTER_VERSION
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS documents (
@@ -72,6 +72,15 @@ def initialize(path):
         db.executescript(SCHEMA)
         if 'parse_error' not in {row[1] for row in db.execute('PRAGMA table_info(versions)')}:
             db.execute('ALTER TABLE versions ADD COLUMN parse_error TEXT')
+        db.execute('BEGIN IMMEDIATE')
+        applied = db.execute("SELECT value FROM settings WHERE key='url_filter_version'").fetchone()
+        if not applied or applied[0] != URL_FILTER_VERSION:
+            excluded = [(row['id'],) for row in db.execute('SELECT id,host FROM urls') if is_excluded_host(row['host'])]
+            # Remove derived URL records only; source documents and versions remain intact.
+            for table in ('mentions', 'observations'):
+                db.executemany('DELETE FROM '+table+' WHERE url_id=?', excluded)
+            db.executemany('DELETE FROM urls WHERE id=?', excluded)
+            db.execute("INSERT INTO settings VALUES('url_filter_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (URL_FILTER_VERSION,))
 
 def ingest(path, *, source, external_id, title, body, url='', author='', published_raw='', content_html='', kind='post', parent_id=None):
     stamp = utcnow()

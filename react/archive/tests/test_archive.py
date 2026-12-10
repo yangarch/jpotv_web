@@ -68,6 +68,49 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(values[0]['url'],'https://other.test/watch?token=a&x=1')
         self.assertEqual(values[1]['kind'],'attachment')
         self.assertNotIn('tracker.test',text)
+    def test_dcinside_assets_and_internal_links_are_excluded(self):
+        excluded = [
+            'https://dccdn11.dcinside.co.kr/viewimage.php?no=abc',
+            'https://issuefeed.dcinside.com/content/2382306',
+            'https://dcimg5.dcinside.com/dccon.php?no=abc',
+            'https://gall.dcinside.com/mgallery/board/view/?id=link&no=1',
+            'https://DCINSIDE.COM./',
+            r'hxxps://issuefeed.dcinside[.]com/content/2382306',
+        ]
+        external = ['https://other.test/live.m3u8', 'https://image.test/a.png',
+                    'https://dcinside.com.other.test/live', 'https://notdcinside.com/live',
+                    'https://dcinside.com@other.test/live', 'acestream://ABCDEF']
+        markup = '<img src="'+excluded[0]+'"><a href="'+excluded[1]+'">내부 추천</a>'
+        values = extract_occurrences(html_text(markup)+'\n'+'\n'.join(excluded+external))
+        self.assertEqual([item['url'] for item in values], external)
+    def test_existing_internal_urls_are_pruned_without_losing_originals(self):
+        body = ('https://issuefeed.dcinside.com/content/2382306\n'
+                'https://dccdn11.dcinside.co.kr/viewimage.php?no=abc\n'
+                'https://other.test/live.m3u8')
+        source_url = 'https://gall.dcinside.com/mgallery/board/view/?id=link&no=1'
+        with patch('extract.is_excluded_host', return_value=False):
+            self.ingest(body, url=source_url)
+        manifest = {'schema_version':1, 'generation':'g1', 'channels':[
+            {'url':url, 'checked_at':store.utcnow(), 'status':'playable'} for url in body.splitlines()]}
+        store.import_observations(self.database, manifest)
+        with store.connect(self.database) as db:
+            db.execute("DELETE FROM settings WHERE key='url_filter_version'")
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM urls').fetchone()[0],3)
+        store.initialize(self.database)
+        store.initialize(self.database)
+        with store.connect(self.database) as db:
+            self.assertEqual(db.execute('SELECT url FROM urls').fetchone()[0], 'https://other.test/live.m3u8')
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM urls').fetchone()[0],1)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM observations').fetchone()[0],1)
+            self.assertEqual(db.execute('SELECT body FROM versions').fetchone()[0],body)
+            self.assertEqual(db.execute('SELECT url FROM documents').fetchone()[0],source_url)
+            self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(),[])
+        self.assertEqual(store.search_mentions(self.database,{'history':'1'})['total'],1)
+        self.assertEqual(len(list(store.export_rows(self.database,{'history':'1'}))),1)
+        self.assertFalse(self.ingest(body, url=source_url)[1])
+        self.ingest(body+'\n내용 수정', url=source_url)
+        with store.connect(self.database) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM urls').fetchone()[0],1)
     def test_schemes_escaping_and_query_values_are_preserved(self):
         raw=r'https\://ch21-nlivecdn.spotvnow\.co.kr/ch21/decr/medialist_12345_hls.m3u8?Token=abc&quality=high'
         values=extract_occurrences(raw+'\nacestream://ABCDEF\nmagnet:?xt=urn:btih:123\nrtsp://example.test/live')
