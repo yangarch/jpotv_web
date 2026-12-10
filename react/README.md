@@ -125,3 +125,73 @@ sudo certbot renew --cert-name jpotv.yangarch.net --dry-run
 
 발급 후 `https://jpotv.yangarch.net` 접속과 HTTP→HTTPS 리다이렉트, 기존 Certbot 갱신 타이머를 확인합니다.
 인증서 개인 키는 저장소나 앱 컨테이너에 복사하지 않습니다.
+
+## 링크 자료 보관함
+
+관리 화면은 `/archive/`입니다. 게시글·댓글·사용자 제공 자료, 내용 버전, URL, 등장 문맥을 SQLite에 연결해 보관합니다.
+같은 URL이 다른 날 다른 경기에 사용되어도 등장 기록이 각각 남습니다. 제목이나 본문에 URL이 없던 글도 먼저 수집합니다.
+
+- 갤러리: `https://gall.dcinside.com/mgallery/board/lists/?id=link`
+- 목록 확인 주기: 기본 60초. 각 주기의 본문 확인 예산은 8개이며 새 글을 우선합니다. 기존 글 재확인의 최소 간격은 5분이고, 대기 문서가 많거나 응답이 느리면 실제 간격은 길어집니다.
+- 초기 실행 시 최근 두 페이지를 발견 목록에 등록합니다. 댓글은 공개 읽기 API로 최대 10페이지를 확인하며, 제한·실패는 관리 화면에 표시합니다.
+- 접속 실패는 삭제로 단정하지 않습니다. 명시적인 접근 불가를 두 번 확인하면 상태만 바꾸고 기존 자료는 유지합니다.
+- 원래 URL과 쿼리값, 원문 표현, 줄 위치, 주변 문장, 요일·시간·경기명, 서비스·패턴 정보를 함께 저장합니다.
+- 지원되지 않는 서비스는 도메인·경로를 기준으로 기록합니다. 발견한 외부 URL을 수집기가 자동 실행하거나 따라가지는 않습니다.
+- SPOTVNOW 분석기는 채널·목록 ID를 별도 추출합니다. 규칙은 `archive/extract.py`에 추가할 수 있으며 원문 버전은 재분석 근거로 보존됩니다.
+- 날짜가 없는 요일·시간에는 임의의 경기 날짜를 부여하지 않습니다. 관리 화면의 수집일 필터는 한국 시간 기준입니다.
+- 기존 영상 검사 결과와 정확히 같은 URL이면 검사 시각·상태도 별도 관측 이력으로 보관합니다.
+
+### 관리자 로그인
+
+계정은 `admin`이고 최초 실행 때 무작위 비밀번호가 생성됩니다. 비밀번호는 공개 웹이나 저장소에 포함되지 않습니다.
+서버의 `react` 디렉터리에서 본인 터미널에만 출력해 확인합니다.
+
+```bash
+docker compose exec -T archive-api python3 manage.py password
+```
+
+세션 쿠키는 HTTPS·HttpOnly·SameSite=Strict로 제공하고, 변경 요청에는 CSRF 토큰을 검사합니다.
+자료 API와 CSV/JSON 다운로드도 로그인해야 접근할 수 있습니다. 기본 세션 수명은 8시간입니다.
+
+### 조회와 보관
+
+URL 기록에서 검색 범위(전체 내용 / URL / 경기·방송명), 서비스, 주소 유형, 수집일을 지정할 수 있습니다.
+‘수정 이력 포함’이 기본으로 선택되므로 이후 글이 수정되어도 예전 URL을 검색할 수 있습니다.
+원문·이력 보기에서는 수집 시점별 본문을 텍스트로 확인합니다. 수집 HTML을 브라우저에서 실행하지 않습니다.
+원문을 구할 수 없으면 ‘자료 직접 등록’에 내용을 붙여 넣고 출처를 사용자 제공 자료로 남깁니다.
+
+내보내기는 현재 필터에 맞는 전체 등장 기록을 CSV 또는 JSON으로 제공합니다.
+CSV는 스프레드시트 수식 실행을 막기 위해 위험한 텍스트 앞에 작은따옴표를 붙일 수 있습니다. 정확한 값은 JSON에도 보존됩니다.
+SQLite는 `archive-data` 볼륨에 있으며 웹의 정적 파일 경로에는 마운트하지 않습니다.
+
+일관된 DB 백업은 다음 명령으로 생성합니다. 비밀번호 파일도 별도로 안전하게 보관합니다.
+
+```bash
+docker compose exec -T archive-api python3 manage.py backup --file /archive/backup.sqlite3
+docker compose cp archive-api:/archive/backup.sqlite3 ./archive-backup.sqlite3
+```
+
+백업 파일은 원문과 URL을 포함하므로 공개 폴더에 두지 않습니다.
+
+수집 로그와 서비스 상태:
+
+```bash
+docker compose logs --tail=100 archive-worker
+docker compose ps
+```
+
+추가 수집 요청·일시 중지·재개는 관리 화면에서 할 수 있습니다.
+로그인 비밀번호가 설정된 `archive-data` 볼륨은 재배포해도 유지합니다.
+
+### 개발 검사
+
+프로젝트 루트의 `tools/check.sh`는 호출한 위치와 관계없이 저장소 루트를 찾아 컨테이너·Python·React 검사를 실행합니다.
+Python 검사만 실행하려면 패키지를 설치한 환경에서 다음을 사용합니다.
+
+```bash
+python3 -m pip install -r archive/requirements.txt
+python3 -m unittest discover -s archive/tests -v
+```
+
+폴링 사이에 올라왔다 삭제된 글과 아직 수집하지 못한 과거 자료는 복구를 보장하지 않습니다.
+이미지 자체의 URL은 보관하지만 이미지 안에만 적힌 주소의 OCR, 임의의 난독화 복원, 단축 URL의 자동 추적은 현재 수행하지 않습니다.

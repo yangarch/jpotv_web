@@ -1,3 +1,4 @@
+import ArchiveApp from "./ArchiveApp";
 import React, { useState, useEffect } from "react";
 import { Navbar, Container, Row, Alert, Form } from "react-bootstrap";
 import ChannelList from "./components/ChannelList/ChannelList";
@@ -54,7 +55,7 @@ const App = () => {
 
   return (
     <div>
-      <Navbar bg="dark" variant="dark"><Container><Navbar.Brand>JPOTV</Navbar.Brand></Container></Navbar>
+      <Navbar bg="dark" variant="dark"><Container><Navbar.Brand>JPOTV</Navbar.Brand><a className="text-light" href="/archive/">자료 보관함</a></Container></Navbar>
       <Container>
         <div className="scan-status mt-3" aria-live="polite">
           {!manifest && !error && <p>채널 검사 결과를 불러오는 중입니다.</p>}
@@ -89,4 +90,6 @@ const App = () => {
     </div>
   );
 };
-export default App;
+export default function Root() {
+  return window.location.pathname.startsWith("/archive") ? <ArchiveApp /> : <App />;
+}

@@ -2,6 +2,8 @@ services:
   react.jpotv.yangarch.net:
     container_name: react.jpotv.yangarch.net
     build: .
+    depends_on:
+      - archive-api
     restart: unless-stopped
     volumes:
       - channel-data:/data:ro
@@ -28,5 +30,27 @@ services:
       - channel-data:/data
       - ./collector/templates:/templates:ro
 
+  archive-api:
+    build: ./archive
+    restart: unless-stopped
+    environment:
+      ARCHIVE_DB: /archive/archive.sqlite3
+      COOKIE_SECURE: "true"
+    volumes:
+      - archive-data:/archive
+
+  archive-worker:
+    build: ./archive
+    command: ["python3", "worker.py"]
+    init: true
+    restart: unless-stopped
+    environment:
+      ARCHIVE_DB: /archive/archive.sqlite3
+      CHANNEL_MANIFEST: /channels/manifest.json
+    volumes:
+      - archive-data:/archive
+      - channel-data:/channels:ro
+
 volumes:
   channel-data:
+  archive-data:

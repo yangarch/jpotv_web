@@ -1,0 +1,36 @@
+《목요일》
+02:45 베티스 vs 코모
+https://ch21-nlivecdn.spotvnow.co.kr/ch21/decr/medialist_15081508901533355307_hls.m3u8
+02:45 브라티슬라바 vs 샤흐타르
+https://ch22-nlivecdn.spotvnow.co.kr/ch22/decr/medialist_15081508901533355307_hls.m3u8
+05:00 PSV vs AT 마드리드
+https://ch01-nlivecdn.spotvnow.co.kr/ch01/decr/medialist_15081508901533355307_hls.m3u8
+05:00 아스날 vs 레알 마드리드
+https://ch03-nlivecdn.spotvnow.co.kr/ch03/decr/medialist_15081508901533355307_hls.m3u8
+05:00 리버풀 vs 포르투
+https://ch05-nlivecdn.spotvnow.co.kr/ch05/decr/medialist_15081508901533355307_hls.m3u8
+05:00 도르트문트 vs 인터 밀란
+https://ch16-nlivecdn.spotvnow.co.kr/ch16/decr/medialist_15081508901533355307_hls.m3u8
+05:00 슈투트가르트 vs 릴
+https://ch17-nlivecdn.spotvnow.co.kr/ch17/decr/medialist_15081508901533355307_hls.m3u8
+05:00 LASK 린츠 vs 페네르바체
+https://ch18-nlivecdn.spotvnow.co.kr/ch18/decr/medialist_15081508901533355307_hls.m3u8
+05:00 랑스 vs 보되
+https://ch19-nlivecdn.spotvnow.co.kr/ch19/decr/medialist_15081508901533355307_hls.m3u8
+《금요일》
+02:45 오모니아 vs 셀틱
+https://ch01-nlivecdn.spotvnow.co.kr/ch01/decr/medialist_15081508901533355307_hls.m3u8
+02:45 베르셰바 vs 유벤투스
+https://ch21-nlivecdn.spotvnow.co.kr/ch21/decr/medialist_15081508901533355307_hls.m3u8
+02:45 야기엘로니아 vs C.팰리스
+https://ch22-nlivecdn.spotvnow.co.kr/ch22/decr/medialist_15081508901533355307_hls.m3u8
+05:00 레버쿠젠 vs 베식타스
+https://ch03-nlivecdn.spotvnow.co.kr/ch03/decr/medialist_15081508901533355307_hls.m3u8
+05:00 AC 밀란 vs 선덜랜드
+https://ch23-nlivecdn.spotvnow.co.kr/ch23/decr/medialist_15081508901533355307_hls.m3u8
+05:00 본머스 vs 플젠
+https://ch24-nlivecdn.spotvnow.co.kr/ch24/decr/medialist_15081508901533355307_hls.m3u8
+05:00 소시에다드 vs 토렌스
+https://ch16-nlivecdn.spotvnow.co.kr/ch16/decr/medialist_15081508901533355307_hls.m3u8
+05:00 잘츠부르크 vs 스파르타P
+https://ch17-nlivecdn.spotvnow.co.kr/ch17/decr/medialist_15081508901533355307_hls.m3u8

@@ -5,3 +5,6 @@ coverage
 collector/tests
 collector/__pycache__
 collector/templates/*.pgm
+*.sqlite3
+*.sqlite3-*
+admin-password

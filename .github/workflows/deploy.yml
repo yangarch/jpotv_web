@@ -30,12 +30,17 @@ jobs:
           docker compose run --rm --no-deps --entrypoint python3 \
             -v "$PWD/collector:/app:ro" collector \
             -m unittest discover -s /app/tests -v
+          docker compose run --rm --no-deps --entrypoint python3 \
+            -v "$PWD/archive:/app:ro" archive-api \
+            -m unittest discover -s /app/tests -v
           docker compose up -d --remove-orphans
           for attempt in $(seq 1 180); do
-            if curl --fail --silent --max-time 5 http://127.0.0.1:21080/data/manifest.json > /dev/null; then
+            if curl --fail --silent --max-time 5 http://127.0.0.1:21080/data/manifest.json > /dev/null \
+              && curl --fail --silent --max-time 5 http://127.0.0.1:21080/archive/ > /dev/null \
+              && test "$(curl --silent --max-time 5 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:21080/archive/api/stats)" = 401; then
               exit 0
             fi
             sleep 2
           done
-          docker compose logs --tail=50 collector
+          docker compose logs --tail=50 collector archive-api archive-worker
           exit 1

@@ -1,0 +1,29 @@
+.archive-app { background: #f4f6f8; min-height: 100vh; color: #17212b; font-size: 14px; }
+.archive-app header { padding: 18px 5%; display: flex; gap: 24px; align-items: center; background: #17212b; color: white; }
+.archive-app header a { color: white; text-decoration: none; }
+.archive-app header button { margin-left: auto; }
+.archive-app main { max-width: 1180px; margin: auto; padding: 32px 24px; }
+.archive-app h1 { font-size: 26px; }.archive-app h2 { font-size: 17px; }
+.archive-app p { margin-bottom: 8px; }
+.archive-app button, .archive-export a { border: 1px solid #c9d1da; border-radius: 6px; padding: 8px 12px; background: white; color: #253e55; cursor: pointer; text-decoration: none; }
+.archive-app button:disabled { opacity: .4; cursor: default; }
+.archive-app label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.archive-app input, .archive-app select, .archive-app textarea { border: 1px solid #bdc7d1; padding: 8px; border-radius: 5px; background: white; min-width: 0; }
+.archive-heading { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.archive-counts { padding: 14px 0; color: #41576a; }
+.archive-source, .archive-import { background: #e9eef3; padding: 18px; border-radius: 8px; margin: 12px 0 24px; }
+.archive-source { display: flex; justify-content: space-between; gap: 16px; }.archive-source button { margin: 3px; }
+.archive-tabs { display: flex; gap: 8px; margin: 20px 0; }.archive-tabs .selected { background: #244a69; color: white; }
+.archive-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 18px; }
+.archive-filters label:first-child { flex: 1; min-width: 180px; }.archive-filters .archive-check { flex-direction: row; align-items: center; padding: 8px 0; }
+.archive-export { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }.archive-export span { margin-right: auto; }
+.archive-results article { background: white; border: 1px solid #dae1e8; border-radius: 8px; padding: 18px; margin-bottom: 12px; }
+.archive-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #536777; margin: 4px 0 10px; font-size: 12px; }
+.archive-url, .archive-app pre { overflow-wrap: anywhere; white-space: pre-wrap; word-break: break-word; font: 12px/1.7 monospace; }
+.archive-url { color: #245b84; background: #f2f6fa; padding: 10px; border-radius: 4px; }
+.archive-verification { color: #476d53; font-size: 12px; }.archive-error, .archive-warning { color: #9d3b1f; }.archive-error { background: #fff0e8; padding: 12px; }
+.archive-login { max-width: 400px; padding: 28px; margin: 50px auto; background: white; border: 1px solid #dae1e8; border-radius: 8px; }.archive-login label { margin: 16px 0; }
+.archive-import label { margin: 12px 0; }.archive-pagination { display: flex; gap: 16px; align-items: center; justify-content: center; padding: 20px; }
+.archive-detail { position: fixed; top: 5vh; right: 3vw; bottom: 5vh; width: min(760px,94vw); padding: 24px; background: white; box-shadow: 0 6px 40px #0005; border-radius: 10px; overflow-y: auto; z-index: 10; }
+.archive-detail > button { float: right; }.archive-detail details { border-top: 1px solid #ddd; padding: 18px 0; }
+@media(max-width: 700px) { .archive-app main { padding: 24px 12px; }.archive-source,.archive-heading { flex-direction: column; align-items: stretch; }.archive-meta { flex-wrap: wrap; } }
